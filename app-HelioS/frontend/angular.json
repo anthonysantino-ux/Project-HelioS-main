@@ -1,0 +1,56 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "frontend": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "configurations": {
+            "soci": {
+              "outputPath": "dist/soci",
+              "index": "src/portale-soci/index.html",
+              "browser": "src/portale-soci/avvio-portale-soci.ts",
+              "styles": [
+                "src/portale-soci/styles.css"
+              ],
+              "tsConfig": "src/portale-soci/tsconfig.app.json"
+            },
+            "interno": {
+              "outputPath": "dist/interno",
+              "index": "src/portale-interno/index.html",
+              "browser": "src/portale-interno/avvio-portale-interno.ts",
+              "styles": [
+                "src/portale-interno/styles.css"
+              ],
+              "tsConfig": "src/portale-interno/tsconfig.app.json"
+            }
+          },
+          "defaultConfiguration": "soci"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "soci": {
+              "buildTarget": "frontend:build:soci",
+              "port": 4201,
+              "proxyConfig": "src/portale-soci/proxy-sviluppo.mjs"
+            },
+            "interno": {
+              "buildTarget": "frontend:build:interno",
+              "port": 4200,
+              "proxyConfig": "src/portale-interno/proxy-sviluppo.mjs"
+            }
+          },
+          "defaultConfiguration": "soci"
+        }
+      }
+    }
+  }
+}

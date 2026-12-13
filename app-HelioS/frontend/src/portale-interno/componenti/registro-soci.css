@@ -1,0 +1,6 @@
+.scheda { margin-top:1rem; } .azioni, .campi { display:flex; flex-wrap:wrap; gap:.75rem; align-items:end; }
+.campi { margin:1rem 0; } label { display:grid; gap:.35rem; }
+button,input { border:1px solid #516989; border-radius:.5rem; padding:.4rem .65rem; }
+button { cursor:pointer; } button:disabled { opacity:.55; } .tabella { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:.7rem; border-bottom:1px solid #33445e; }
+h2 { font-size:1.25rem; font-weight:650; } [role=status], [role=alert] { margin-block:.6rem; }

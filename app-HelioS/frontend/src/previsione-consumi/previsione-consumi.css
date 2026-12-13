@@ -1,0 +1,46 @@
+@reference "tailwindcss";
+
+:host {
+  @apply block [--superficie:#fff] [--bordo:#dce4da] [--testo-secondario:#466457];
+  @apply [--superficie-attiva:#edf4e0] [--colore-storico:#247662];
+  @apply [--colore-previsione:#6542a5] [--colore-intervallo:#6542a531];
+}
+
+:host(.tema-scuro) {
+  @apply [--superficie:#121f39] [--bordo:#354a6d] [--testo-secondario:#b3c3df];
+  @apply [--superficie-attiva:#233f68] [--colore-storico:#93c7ff];
+  @apply [--colore-previsione:#ccb8ff] [--colore-intervallo:#ccb8ff45];
+}
+
+.scheda-previsione {
+  @apply rounded-2xl border border-[color:var(--bordo-scheda-cliente,var(--bordo))];
+  @apply bg-(--superficie) p-[clamp(.85rem,3vw,1.5rem)];
+}
+
+.testata-grafico { @apply flex flex-wrap items-start justify-between gap-[.8rem]; }
+
+h2 { @apply text-[1.2rem] font-bold; }
+.testata-grafico p, .nota { @apply text-[.9rem] text-(--testo-secondario); }
+.selettore, .legenda-previsione { @apply flex flex-wrap; }
+.selettore { @apply gap-[.2rem] rounded-[.65rem] border border-(--bordo) p-[.2rem]; }
+.selettore button { @apply cursor-pointer rounded-[.4rem] px-[.65rem] py-[.45rem] text-[.9rem] [border:0]; }
+.selettore button:hover, .selettore button[aria-pressed="true"] { @apply bg-(--superficie-attiva); }
+.selettore button[aria-pressed="true"] { @apply font-bold; }
+
+.legenda-previsione { @apply gap-x-4 gap-y-[.4rem] text-[.85rem] [margin-block:1.15rem_.25rem]; }
+.legenda-previsione li { @apply flex items-center gap-[.4rem]; }
+.legenda-previsione span { @apply h-[3px] w-[1.15rem] rounded-xs; }
+.storico-linea { @apply bg-(--colore-storico); }
+.previsto-linea { @apply bg-(--colore-previsione); }
+.legenda-previsione .intervallo { @apply h-[.7rem] bg-(--colore-intervallo); }
+.area-previsione { @apply h-[clamp(19rem,48vw,27rem)] w-full overflow-clip; }
+
+details { @apply mt-[.6rem] p-0 text-[.85rem]; }
+summary { @apply w-fit cursor-pointer; }
+.tabella { @apply mt-[.6rem] max-h-[22rem] overflow-auto; }
+table { @apply w-full; }
+table + table { @apply mt-4; }
+caption { @apply p-[.45rem] text-left font-bold; }
+th, td { @apply border-b border-b-(--bordo) p-[.45rem] text-left; }
+tbody th { @apply font-normal; }
+td { @apply tabular-nums; }

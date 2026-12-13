@@ -1,0 +1,17 @@
+<header class="barra-navigazione">
+  <strong>Buby Green</strong>
+  <nav class="menu-desktop" aria-label="Sezioni">
+    @for (voce of pagine(); track voce.id) {
+      <a [href]="'#' + voce.id" [attr.aria-current]="attiva() === voce.id ? 'page' : null">{{ voce.titolo }}</a>
+    }
+  </nav>
+  <span>{{ categoria() }} · {{ codice() }}</span>
+  <button class="esci" type="button" (click)="uscita.emit()">Esci</button>
+  <button class="apri-menu" type="button" popovertarget="menu-mobile">Menu</button>
+  <nav class="menu-mobile" id="menu-mobile" popover aria-label="Sezioni" #menuMobile>
+    @for (voce of pagine(); track voce.id) {
+      <a [href]="'#' + voce.id" [attr.aria-current]="attiva() === voce.id ? 'page' : null"
+        (click)="menuMobile.hidePopover()">{{ voce.titolo }}</a>
+    }
+  </nav>
+</header>

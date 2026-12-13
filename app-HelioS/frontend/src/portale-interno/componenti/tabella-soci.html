@@ -1,0 +1,11 @@
+<div class="tabella"><table aria-label="Registro soci"><thead><tr>
+  <th>Codice socio</th><th>Nome</th><th>Cognome</th><th>Denominazione</th><th>Email</th><th>Telefono</th><th>Azioni</th>
+</tr></thead><tbody>
+@for (s of elenco(); track s.id) { <tr>
+  <th scope="row">{{ s.id }}</th>
+  @for (campo of riservati(); track campo) { <td>{{ oscura(s[campo]) }}</td> }
+  <td>{{ s.email || '—' }}</td><td>{{ s.telefono || '—' }}</td>
+  <td><div class="azioni"><button [disabled]="bloccata()" (click)="modifica.emit(s)">Modifica</button>
+  <button [disabled]="bloccata()" (click)="rimuovi.emit(s)">Rimuovi</button></div></td>
+</tr> }
+</tbody></table></div>

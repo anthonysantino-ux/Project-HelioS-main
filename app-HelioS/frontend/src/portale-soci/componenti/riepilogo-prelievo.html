@@ -1,0 +1,12 @@
+<section class="storico" aria-labelledby="titolo-costi">
+  <h2 id="titolo-costi">Riepilogo dei consumi e dei costi</h2>
+  <p>Dal {{ giorno(giorni()[0].data) }} al {{ giorno(giorni()[giorni().length - 1].data) }}
+    @if (esempio()) { · Dati di esempio }</p>
+  <app-schede [voci]="[
+    { titolo: 'Energia prelevata', valore: energia.format(totaleRecente()) + ' kWh' },
+    { titolo: 'Prezzo unitario', valore: tariffa.format(prezzo()) + '/kWh' },
+    { titolo: 'Costo della componente energia', valore: euro.format(totaleRecente() * prezzo()) }
+  ]" />
+  <p>Il costo si ottiene moltiplicando l'energia prelevata per il prezzo unitario.
+    Restano fuori le quote fisse, gli oneri e le imposte.</p>
+</section>

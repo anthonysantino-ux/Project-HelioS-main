@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  @apply scheme-dark font-[family-name:system-ui,sans-serif] text-[#edf3ff] bg-[#0b1429];
+}
+
+body { @apply m-0; }
+.accesso-attivita { height: calc(4.5rem + env(safe-area-inset-bottom)); }
+.accesso-attivita a {
+  @apply fixed z-20 rounded-full border border-[#516989] bg-[#233f68] px-5 py-3 font-semibold text-[#edf3ff] shadow-lg;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.accesso-attivita a:hover, .accesso-attivita a.attivo { @apply bg-[#35547f]; }
+.contenitore { @apply mx-auto w-[min(1120px,calc(100%-40px))]; }
+.intestazione { @apply border-b border-b-[#263858] bg-[#101c35]; }
+.barra { @apply flex min-h-[68px] flex-wrap items-center gap-4; }
+.intestazione .esci { @apply rounded-lg border border-[#35547f] px-[.7rem] py-[.4rem]; }
+.marchio { @apply inline-flex items-center gap-2 text-[1.2rem] font-[750]; }
+.simbolo { @apply text-[1.5rem] text-[#9acaff]; }
+.area { @apply text-[.85rem] text-[#a9bad7]; }
+nav { @apply ml-auto flex flex-wrap gap-1.5; }
+nav a { @apply rounded-lg px-3.5 py-2 text-[.9rem] text-[#acc2e4]; }
+nav a:hover { @apply bg-[#1b2e50]; }
+nav a.attivo { @apply bg-[#233f68] text-[#e3f0ff]; }
+:focus-visible { @apply outline-2 outline-offset-3 outline-[#9acaff]; }
+
+.dashboard { @apply [padding-block:36px_48px]; }
+.panoramica { @apply flex flex-wrap items-center justify-between gap-4; }
+.panoramica h1 { @apply m-0 text-[clamp(2rem,5vw,3.25rem)] font-[740] tracking-[-.045em]; }
+.panoramica p { @apply mx-0 mt-1.5 mb-0 text-[#b3c3df]; }
+.origine { @apply rounded-full border border-[#35547f] px-3 py-[5px] text-[.8rem] text-[#c3dcff]; }
+.filtro { @apply flex items-center gap-3 text-[.9rem] [margin-block:24px_18px]; }
+.filtro select { @apply rounded-lg border border-[#415779] bg-[#152541] py-2 pr-8 pl-3 text-inherit; }
+.panoramica + .indicatori { @apply mt-6; }
+.indicatori { @apply grid grid-cols-2 gap-3.5; }
+.scheda { @apply rounded-[14px] border border-[#283c5f] bg-[#121f39] p-5; }
+.indicatore h2 { @apply text-[.9rem] font-semibold text-[#b7c9e7]; }
+.indicatore p { @apply mx-0 mt-[5px] mb-0 text-[clamp(1.5rem,4vw,2.15rem)] font-bold; }
+.indicatore p span { @apply text-[1rem] text-[#a9caff]; }
+.grafici { @apply mt-3.5 grid grid-cols-1 gap-3.5; }
+.grafico h2 { @apply text-[1.15rem] font-bold; }
+.grafico p { @apply text-[.9rem] text-[#adbfde] [margin-block:3px_14px]; }
+.scorrimento { @apply overflow-x-auto; }
+.area-grafico { @apply flex gap-2.5 pt-2 pr-1 pb-1 pl-0; }
+.asse-y { @apply flex h-[163px] flex-none flex-col items-end justify-between; }
+.asse-y, .etichetta-asse { @apply text-[.72rem] text-[#b6c8e6] tabular-nums; }
+.serie { @apply grid flex-1; }
+.colonna { @apply min-w-0; }
+.traccia {
+  @apply flex h-[160px] items-end justify-center border-y border-y-[#334867];
+  @apply bg-[linear-gradient(transparent_calc(50%-.5px),#334867_calc(50%-.5px),#334867_calc(50%+.5px),transparent_calc(50%+.5px))];
+}
+.barra-dato { @apply w-[72%] max-w-[42px] rounded-t-sm bg-[linear-gradient(#93c7ff,#437cdb)]; }
+.colonna:hover .barra-dato:not(.impilata) { @apply bg-[#b8dcff] bg-none; }
+.barra-dato.impilata { @apply flex flex-col-reverse overflow-hidden bg-transparent bg-none; }
+.barra-dato.impilata span { @apply shrink-0; }
+.barra-dato.impilata span:hover { @apply brightness-120; }
+.grafico .soci { @apply bg-[#94c9ff]; }
+.grafico .aziende { @apply bg-[#527fdc]; }
+.grafico .enti { @apply bg-[#59c5d0]; }
+.legenda-energia { @apply mb-2 flex flex-wrap gap-x-4 gap-y-1.5 text-[.85rem]; }
+.legenda-energia li { @apply flex items-center gap-1.5; }
+.legenda-energia span { @apply size-3 rounded-[3px]; }
+.etichetta-asse { @apply mt-[5px] block text-center whitespace-nowrap; }
+.grafico details { @apply mt-2.5 overflow-x-auto text-[.85rem]; }
+.grafico summary { @apply w-fit cursor-pointer text-[#b9d8ff]; }
+.grafico table { @apply mt-2 w-full text-left; }
+.grafico th, .grafico td { @apply border-b border-b-[#283c5f] p-1.5; }
+.grafico tbody th { @apply font-normal; }
+
+@media (max-width: 540px) {
+  .contenitore { @apply w-[calc(100%-24px)]; }
+  .barra { @apply gap-2; }
+  .area { @apply hidden; }
+  nav { @apply order-1 mx-0 w-full; }
+  nav a { @apply px-[9px]; }
+  .dashboard { @apply pt-6; }
+  .indicatori { @apply grid-cols-[1fr]; }
+  .scheda { @apply p-3.5; }
+}

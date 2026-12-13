@@ -1,0 +1,41 @@
+{
+  "name": "helios-frontend",
+  "private": true,
+  "scripts": {
+    "start": "ng serve",
+    "start:interno": "ng serve --configuration interno",
+    "build": "ng build --configuration soci && ng build --configuration interno",
+    "proto": "buf generate ../../proto",
+    "prebuild": "npm run proto",
+    "prestart": "npm run proto",
+    "prestart:interno": "npm run proto"
+  },
+  "dependencies": {
+    "@angular/cdk": "~22.2.0",
+    "@angular/common": "^22.1.0",
+    "@angular/compiler": "^22.1.0",
+    "@angular/core": "^22.1.0",
+    "@angular/forms": "^22.2.6",
+    "@angular/platform-browser": "^22.1.0",
+    "@angular/router": "^22.2.6",
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.3.0",
+    "@connectrpc/connect-web": "^2.3.0",
+    "@openng/optimus-ui": "^2.0.2",
+    "@openng/optimus-ui-themes": "^2.0.2",
+    "echarts": "^6",
+    "rxjs": "^7.8.1",
+    "tslib": "^2"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.1.0",
+    "@angular/cli": "^22.1.0",
+    "@angular/compiler-cli": "^22.1.0",
+    "@bufbuild/buf": "^1.75.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
+    "@tailwindcss/postcss": "^4",
+    "postcss": "^8",
+    "tailwindcss": "^4",
+    "typescript": "~6.0.0"
+  }
+}

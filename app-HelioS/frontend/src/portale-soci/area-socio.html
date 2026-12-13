@@ -1,0 +1,50 @@
+<app-navigazione-socio [pagine]="pagine" [attiva]="pagina().id" [categoria]="socio().categoria"
+  [codice]="socio().id" (uscita)="sessione.esci()" />
+
+<main>
+  <div class="testata">
+    <div><p>La mia energia</p><h1>{{ pagina().id === 'home' ? 'Ultimi 30 giorni' : pagina().titolo }}</h1></div>
+    @if (pagina().id === 'andamenti') {
+      <app-selettore-mese [periodi]="periodi()" [corrente]="dato().mese" (scelta)="corrente.set($event)" />
+    }
+  </div>
+
+  @switch (pagina().id) {
+    @case ('anagrafica') { <app-anagrafica-personale /> }
+    @case ('home') {
+      <app-riepilogo-prelievo [giorni]="recenti().giorni" [prezzo]="recenti().prezzo_kwh" [esempio]="true" />
+      <app-grafico-giornaliero [giorni]="recenti().giorni" />
+      <app-profilo-consumi [profilo]="recenti().profilo" titolo="Consumi medi per ora"
+        messaggio="Media delle stesse 30 giornate mostrate sopra." />
+    }
+    @case ('andamenti') {
+      @if (!andamentoApi.value()?.storico?.length) { <p>Rendiconti mensili di esempio</p> }
+      <app-grafico-annuale [previsioni]="andamentoApi.value()?.previsioni ?? []" [periodi]="periodi()" [corrente]="dato().mese" (scelta)="corrente.set($event)" />
+      <app-riepilogo-personale [dato]="dato()" [esempio]="!andamentoApi.value()?.storico?.length" />
+      <h2>Previsioni mensili</h2>
+      @if (andamentoApi.value(); as andamento) {
+        @for (p of andamento.previsioni; track p.mese) {
+          <p>{{ p.mese }} · Prelievo previsto {{ energia.format(p.prelievoKwh) }} kWh ·
+            Quota Buby {{ p.quotaBubyKwh === undefined ? 'non disponibile' : energia.format(p.quotaBubyKwh) + ' kWh' }} · Calcolata il {{ p.calcolataIl | date:'dd/MM/yyyy HH:mm' }}</p>
+        } @empty { <p>Previsione non ancora disponibile</p> }
+      } @else if (andamentoApi.isLoading()) { <p>Caricamento…</p> }
+      @else { <p>Servizio previsioni non disponibile.</p> }
+      <app-profilo-consumi [profilo]="socio().profilo" messaggio="Dati di esempio · Profilo simulato da giugno 2025 a maggio 2026." />
+      <app-letture-inverter />
+    }
+    @case ('previsione') {
+      <div class="grafici-previsione">
+        <app-grafico-previsione titolo="Consumi" [sorgenti]="[{ profilo: socio().profilo }]"
+          [riferimento]="riferimentoPrevisione()" />
+        <app-grafico-previsione titolo="Costi della componente energia" metrica="costi"
+          [sorgenti]="[{ profilo: socio().profilo }]" [riferimento]="riferimentoPrevisione()" />
+      </div>
+    }
+    @case ('simulatore') {
+      <p>Dati di esempio</p>
+      @for (profilo of [socio()]; track profilo.id) {
+        <app-simulatore [base]="baseSimulazione()" />
+      }
+    }
+  }
+</main>

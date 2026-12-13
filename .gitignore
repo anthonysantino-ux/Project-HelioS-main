@@ -1,0 +1,28 @@
+.DS_Store
+*.jar
+/foto app
+internal.dev.platform.md
+domande-committente.md
+/tmp
+
+# File intermedi generati dal backend .NET
+**/backend-csharp/obj/
+**/backend-csharp/bin/
+
+# CSV rigenerabili con script-genera-dataset/
+/data/storico-misure.csv
+/data/consumi-soci-mensili.csv
+/data/rendiconti-buby-mensili.csv
+/data/bollette-soci-trimestrali.csv
+/data/anagrafica-soci.csv
+/data/anagrafica-dipendenti.csv
+/data/segnalazioni-soci.csv
+/data/verbali-assemblee.csv
+/data/comunicazione-guasti.csv
+/data/rimborsi-soci-mensili.csv
+
+# Copie giornaliere del database (servizio backup)
+backup/
+
+# Cache di Python
+__pycache__/

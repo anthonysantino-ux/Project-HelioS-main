@@ -1,0 +1,17 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f8f9fc; color: #202535; font: 1.1rem/1.6 system-ui, sans-serif }
+main { width: min(100% - 2.4rem, 72rem); margin: 3rem auto }
+header { border-top: 4px solid #202535; padding-top: 1.25rem }
+header span, nav, h1, h2 { font-family: ui-monospace, monospace }
+header span { color: #4144ac; font-size: .9rem }
+h1 { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1; letter-spacing: -.055em; margin: .6em 0 .3em }
+p { max-width: 70ch }
+nav { display: flex; gap: .8rem; flex-wrap: wrap; margin: 1.6rem 0 }
+a { color: #383aa3; text-underline-offset: .2em }
+nav a { padding: .55rem 1rem; border: 2px solid #202535; background: #c6dfef; color: #202535 }
+nav a + a { background: #f2ca62 }
+a:focus-visible { outline: 3px solid #4144ac; outline-offset: 2px }
+figure { margin: 0; background: white; border: 1px solid #202535; padding: 1rem; overflow: auto }
+figure > svg { display: block; margin: auto; width: 100%; min-width: 680px; height: auto }
+section { border-top: 1px solid #a9adba; margin-top: 2rem }
+pre { background: #eef0f4; padding: 1rem; overflow-x: auto }

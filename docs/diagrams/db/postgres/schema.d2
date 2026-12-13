@@ -1,0 +1,338 @@
+direction: down
+vars: {d2-config: {layout-engine: elk}}
+**.style.font: mono
+**.style.font-color: "#202535"
+(*** -> ***)[*].style: { font-color: "#383aa3"; italic: true}
+
+classes: {
+  area: {style: {fill: "#f8f9fc"; stroke: "#202535"; double-border: true}}
+  tabella: {shape: sql_table; style: {fill: "#81cec1"; stroke: "#ffffff"}}
+  vista: {shape: sql_table; style: {fill: "#f2ca62"; stroke: "#ffffff"}}
+  ipertabella: {shape: sql_table; style: {fill: "#5bb5a8"; stroke: "#ffffff"}}
+  fk: {style.stroke: "#465a88"}
+}
+
+postgres: "PostgreSQL 17 + TimescaleDB 2.32 · database helios" {
+  anagrafica: "Schema anagrafica · chi e cosa" {
+    class: area
+    cabine_primarie: {
+      class: tabella
+      id_cabina_primaria: text {constraint: primary_key}
+      id_cer: text
+    }
+    configurazioni: {
+      class: tabella
+      id_configurazione: text {constraint: primary_key}
+      id_cabina_primaria: text {constraint: foreign_key}
+    }
+    impianti: {
+      class: tabella
+      id_impianto: text {constraint: primary_key}
+      id_configurazione: text {constraint: foreign_key}
+      nome: text
+      provincia: text
+      potenza_kwp: numeric
+      performance_ratio: numeric
+      data_attivazione: date
+    }
+    inverter: {
+      class: tabella
+      id_inverter: text {constraint: primary_key}
+      id_impianto: text {constraint: foreign_key}
+      potenza_dc_kwp: numeric
+      potenza_ac_nominale_kw: numeric
+    }
+    pod: {
+      class: tabella
+      pod: text {constraint: primary_key}
+      ruolo: text
+      id_configurazione: text {constraint: foreign_key}
+      id_impianto: text {constraint: foreign_key}
+      potenza_fv_kwp: numeric
+    }
+    soci: {
+      class: tabella
+      id_socio: text {constraint: primary_key}
+      nome: text
+      cognome: text
+      denominazione: text
+      email: text {constraint: unique}
+      telefono: text
+      tipologia: text
+      provincia: text
+      data_adesione: date
+      potenza_contrattuale_kw: numeric
+      iban: text
+    }
+    pod_soci: {
+      class: tabella
+      tooltip: "Art. 3 c.5: un POD passa da un socio all'altro senza perdere lo storico. Nessuna sovrapposizione di periodi per lo stesso POD."
+      pod: text {constraint: [primary_key; foreign_key]}
+      valido_dal: date {constraint: primary_key}
+      id_socio: text {constraint: foreign_key}
+      valido_al: date
+    }
+    dipendenti: {
+      class: tabella
+      tooltip: "Dati personali del personale: visibili al portale interno, non ai soci (art. 9)."
+      id_dipendente: text {constraint: primary_key}
+      codice_fiscale: "char(16)" {constraint: unique}
+      email: text {constraint: unique}
+      ruolo: text
+      data_assunzione: date
+      attivo: boolean
+    }
+    configurazioni.id_cabina_primaria -> cabine_primarie.id_cabina_primaria {class: fk}
+    impianti.id_configurazione -> configurazioni.id_configurazione {class: fk}
+    inverter.id_impianto -> impianti.id_impianto {class: fk}
+    pod.id_configurazione -> configurazioni.id_configurazione {class: fk}
+    pod.id_impianto -> impianti.id_impianto {class: fk}
+    pod_soci.pod -> pod.pod {class: fk}
+    pod_soci.id_socio -> soci.id_socio {class: fk}
+  }
+
+  misure: "Schema misure · serie temporali, salvate come arrivano" {
+    class: area
+    # Nessuna FK verso anagrafica: i dati del campo si salvano sempre, le incoerenze le trova la vista di controllo.
+    misure_inverter: {
+      class: ipertabella
+      tooltip: "Hypertable su inizio: chunk 30 giorni, compressione dopo 30 giorni, retention 5 anni. Una riga per intervallo di campionamento."
+      id_inverter: text {constraint: primary_key}
+      inizio: timestamptz {constraint: primary_key}
+      fine: timestamptz
+      id_impianto: text
+      potenza_ac_w: numeric
+      energia_ac_totale_wh: numeric
+      energia_ac_intervallo_wh: numeric
+    }
+    misure_pod: {
+      class: ipertabella
+      tooltip: "Hypertable su inizio: chunk 30 giorni, compressione dopo 30 giorni, retention 5 anni."
+      pod: text {constraint: primary_key}
+      inizio: timestamptz {constraint: primary_key}
+      fine: timestamptz
+      id_cer: text
+      id_cabina_primaria: text
+      prelievo_kwh: numeric
+      immissione_kwh: numeric
+      prelievo_totale_kwh: numeric
+      immissione_totale_kwh: numeric
+    }
+    inverter_ora: "inverter_ora · CONTINUOUS AGGREGATE" {
+      class: vista
+      id_inverter: text
+      id_impianto: text
+      ora: timestamptz
+      energia_wh: numeric
+      potenza_media_w: numeric
+      letture: bigint
+    }
+    inverter_giorno: "inverter_giorno · CONTINUOUS AGGREGATE" {
+      class: vista
+      id_inverter: text
+      id_impianto: text
+      giorno: timestamptz
+      energia_wh: numeric
+      letture: bigint
+    }
+    inverter_mese: "inverter_mese · CONTINUOUS AGGREGATE" {
+      class: vista
+      id_inverter: text
+      id_impianto: text
+      mese: timestamptz
+      energia_wh: numeric
+      letture: bigint
+    }
+    pod_ora: "pod_ora · CONTINUOUS AGGREGATE" {
+      class: vista
+      pod: text
+      id_cer: text
+      id_cabina_primaria: text
+      ora: timestamptz
+      prelievo_kwh: numeric
+      immissione_kwh: numeric
+      letture: bigint
+    }
+    pod_giorno: "pod_giorno · CONTINUOUS AGGREGATE" {
+      class: vista
+      pod: text
+      id_cer: text
+      id_cabina_primaria: text
+      giorno: timestamptz
+      prelievo_kwh: numeric
+      immissione_kwh: numeric
+      letture: bigint
+    }
+    pod_mese: "pod_mese · CONTINUOUS AGGREGATE" {
+      class: vista
+      pod: text
+      id_cer: text
+      id_cabina_primaria: text
+      mese: timestamptz
+      prelievo_kwh: numeric
+      immissione_kwh: numeric
+      letture: bigint
+    }
+    energia_condivisa_oraria: "energia_condivisa_oraria · VISTA" {
+      class: vista
+      tooltip: "Art. 6: condivisa = min(immessa, prelevata) per configurazione e ora. Legge pod_ora e anagrafica.pod."
+      id_configurazione: text
+      ora: timestamptz
+      immessa_kwh: numeric
+      prelevata_kwh: numeric
+      condivisa_kwh: numeric
+    }
+    controllo_misure: "controllo_misure · VISTA" {
+      class: vista
+      tooltip: "Misure con POD o inverter assenti in anagrafica, o con cabina e impianto diversi da quelli in anagrafica."
+      sorgente: text
+      codice: text
+      problema: text
+      prima_lettura: timestamptz
+      ultima_lettura: timestamptz
+    }
+    misure_inverter -> inverter_ora: "time_bucket 1h" {style.stroke-dash: 4}
+    inverter_ora -> inverter_giorno: "1 giorno, Europe/Rome" {style.stroke-dash: 4}
+    inverter_giorno -> inverter_mese: "1 mese, Europe/Rome" {style.stroke-dash: 4}
+    misure_pod -> pod_ora: "time_bucket 1h" {style.stroke-dash: 4}
+    pod_ora -> pod_giorno: "1 giorno, Europe/Rome" {style.stroke-dash: 4}
+    pod_giorno -> pod_mese: "1 mese, Europe/Rome" {style.stroke-dash: 4}
+    pod_ora -> energia_condivisa_oraria: "legge" {style.stroke-dash: 4}
+  }
+
+  attivita: "Schema attivita · documenti JSONB" {
+    class: area
+    segnalazioni: {
+      class: tabella
+      id: text {constraint: primary_key}
+      id_socio: text {constraint: foreign_key}
+      segnalazione: jsonb
+    }
+    verbali_assemblee: {
+      class: tabella
+      id_verbale: text {constraint: primary_key}
+      verbale: jsonb
+    }
+    comunicazione_guasti: {
+      class: tabella
+      id_comunicazione: text {constraint: primary_key}
+      comunicazione: jsonb
+    }
+    destinatari_comunicazione_guasti: {
+      class: tabella
+      id_comunicazione: text {constraint: [primary_key; foreign_key]}
+      id_socio: text {constraint: [primary_key; foreign_key]}
+    }
+    destinatari_comunicazione_guasti.id_comunicazione -> comunicazione_guasti.id_comunicazione {class: fk}
+  }
+
+  economico: "Schema economico · bollette, rendiconti e rimborsi" {
+    class: area
+    bollette: {
+      class: tabella
+      tooltip: "Documento del fornitore: consumi, prezzo, quota fissa. Nessun rimborso (art. 7 c.6)."
+      id: text {constraint: primary_key}
+      id_socio: text {constraint: foreign_key}
+      dal: date
+      fine_esclusa: date
+      consumo_fatturato_kwh: numeric
+      importo_finale_eur: numeric
+      data_emissione: date
+      dettaglio: jsonb
+    }
+    rendiconti_mensili: {
+      class: tabella
+      tooltip: "Art. 8 c.1: stima mensile per socio e POD, mese in ora italiana."
+      pod: text {constraint: [primary_key; foreign_key]}
+      mese: date {constraint: primary_key}
+      id_socio: text {constraint: foreign_key}
+      id_configurazione: text {constraint: foreign_key}
+      prelievo_kwh: numeric
+      condivisa_attribuita_kwh: numeric
+      quota_condivisa_percento: numeric
+      beneficio_stimato_eur: numeric
+    }
+    rimborsi: {
+      class: tabella
+      tooltip: "Art. 8 c.2-3: bonifico mensile, conguaglio quando arrivano i valori GSE. UNIQUE (id_socio, mese)."
+      id_rimborso: bigint {constraint: primary_key}
+      id_socio: text {constraint: foreign_key}
+      mese: date
+      condivisa_attribuita_kwh: numeric
+      importo_stimato_eur: numeric
+      conguaglio_eur: numeric
+      importo_pagato_eur: numeric
+      pagato_il: date
+    }
+    incassi_gse: {
+      class: tabella
+      tooltip: "Art. 5 e art. 8 c.3: quanto il GSE riconosce e paga alla CER. Vuota nella demo."
+      mese: date {constraint: primary_key}
+      id_configurazione: text {constraint: [primary_key; foreign_key]}
+      condivisa_gse_kwh: numeric
+      tariffa_premio_eur: numeric
+      valorizzazione_eur: numeric
+      incassato_il: date
+    }
+    consumi_soci_mensili: "consumi_soci_mensili · VISTA" {
+      class: vista
+      mese: date
+      id_socio: text
+      pod: text
+      id_configurazione: text
+      prelievo_kwh: numeric
+    }
+    consumi_soci_mensili -> rendiconti_mensili: "legge" {style.stroke-dash: 4}
+    rimborsi -> rendiconti_mensili: "somma per socio" {style.stroke-dash: 4}
+    rimborsi -> incassi_gse: "conguaglio" {style.stroke-dash: 4}
+  }
+
+  analytics: "Schema analytics · previsioni ML" {
+    class: area
+    previsioni: {
+      class: tabella
+      tipo: text {constraint: primary_key}
+      soggetto: text {constraint: primary_key}
+      mese: date
+      energia_kwh: numeric
+      quota_buby_kwh: numeric
+      calcolata_il: timestamptz
+    }
+  }
+
+  economico.bollette.id_socio -> anagrafica.soci.id_socio {class: fk}
+  economico.rimborsi.id_socio -> anagrafica.soci.id_socio {class: fk}
+  economico.rendiconti_mensili.id_socio -> anagrafica.soci.id_socio {class: fk}
+  economico.rendiconti_mensili.pod -> anagrafica.pod.pod {class: fk}
+  economico.rendiconti_mensili.id_configurazione -> anagrafica.configurazioni.id_configurazione {class: fk}
+  economico.incassi_gse.id_configurazione -> anagrafica.configurazioni.id_configurazione {class: fk}
+  attivita.segnalazioni.id_socio -> anagrafica.soci.id_socio {class: fk}
+  attivita.destinatari_comunicazione_guasti.id_socio -> anagrafica.soci.id_socio {class: fk}
+  misure.energia_condivisa_oraria -> anagrafica.pod: "join su pod" {style.stroke-dash: 4}
+  economico.rendiconti_mensili -> misure.energia_condivisa_oraria: "calcolato da" {style.stroke-dash: 4}
+}
+
+legenda: "" {
+  near: bottom-right
+  style: {fill: "#ffffff"; stroke: "#202535"; double-border: true}
+  testo: ||md
+    ### Legenda
+
+    **Colori**: verde acqua = tabella · verde scuro = hypertable TimescaleDB (chunk 30 giorni, compressione dopo 30 giorni, retention 5 anni) · giallo = vista o continuous aggregate · freccia continua = chiave esterna · freccia tratteggiata = legge da
+
+    ### Ruoli e permessi
+
+    | Ruolo | Servizio | anagrafica | misure | attivita | economico | analytics |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | admin | migrazioni, backup | owner | owner | owner | owner | owner |
+    | ingestione_dati_produzione | worker-dati | – | I (solo inverter e POD) | – | – | – |
+    | portale_soci | backend C# | S (no dipendenti) | S (solo inverter) | S, I | S | S |
+    | portale_interno | backend C# | S, I, U | S | S, I, U | S | S |
+    | economico_finanziario | backend C#, job mensile | S | S | – | S, I, U | – |
+    | ml_worker | python-dai | – | S | – | S (solo rendiconti) | S, I, U |
+
+    S = SELECT · I = INSERT · U = UPDATE. Nessun ruolo ha DELETE né CREATE.
+
+    **Backup**: `pg_dump` come admin ogni 24 h, ultime 7 copie in `backup/`
+  ||
+}

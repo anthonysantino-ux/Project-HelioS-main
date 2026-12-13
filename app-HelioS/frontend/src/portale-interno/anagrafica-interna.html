@@ -1,0 +1,24 @@
+<main class="contenitore dashboard">
+  <header appTestataInterna titolo="Anagrafica soci" descrizione="Registro dei soci della comunità energetica" [demo]="api.demo"></header>
+  <p role="status">{{ messaggio() }}</p>
+  @if (errore()) { <p role="alert">{{ errore() }}</p> }
+  @if (modo === 'nuovo' || modo === 'modifica') {
+    <app-modulo-socio [dati]="dati" [modo]="modo" [occupato]="occupato()" [riservati]="riservati"
+      (salva)="conferma()" (annulla)="modo = null" />
+  } @else if (modo === 'rimuovi') {
+    <section class="scheda"><h2>Rimuovere il socio {{ dati.id }} dal registro?</h2>
+      <div class="azioni"><button [disabled]="occupato()" (click)="conferma()">Conferma rimozione</button>
+      <button [disabled]="occupato()" (click)="modo = null">Annulla</button></div>
+    </section>
+  }
+  <section class="scheda"><div class="panoramica"><h2>Registro soci</h2>
+    <button [disabled]="!!modo || !soci()" (click)="apri('nuovo')">Nuovo socio</button></div>
+    @if (soci(); as elenco) {
+      @if (elenco.length) {
+        <app-tabella-soci [elenco]="elenco" [bloccata]="!!modo" [riservati]="riservati"
+          (modifica)="apri('modifica', $event)" (rimuovi)="apri('rimuovi', $event)" />
+      } @else { <p>Nessun socio in anagrafica.</p> }
+    } @else if (errore()) { <button (click)="carica()">Riprova</button> }
+    @else { <p role="status">Caricamento del registro…</p> }
+  </section>
+</main>

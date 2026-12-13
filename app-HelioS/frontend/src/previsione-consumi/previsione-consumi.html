@@ -1,0 +1,88 @@
+<section class="scheda-previsione" [attr.aria-labelledby]="titoloId()">
+  <div class="testata-grafico">
+    <div>
+      <h2 [id]="titoloId()">{{ titolo() }}</h2>
+      <p>{{ orizzonti[orizzonte()].descrizione }}</p>
+    </div>
+    <div class="selettore" role="group" aria-label="Orizzonte temporale">
+      @for (opzione of opzioni; track opzione) {
+        <button type="button" [attr.aria-pressed]="orizzonte() === opzione" (click)="orizzonte.set(opzione)">
+          {{ orizzonti[opzione].titolo }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <ul class="legenda-previsione" aria-label="Legenda">
+    @if (confronto()) {
+      @for (sorgente of sorgenti(); track sorgente.nome) {
+        <li><span [style.background]="sorgente.colore" aria-hidden="true"></span>{{ sorgente.nome }}</li>
+      }
+    } @else {
+      <li><span class="storico-linea" aria-hidden="true"></span>Storico</li>
+      <li><span class="previsto-linea" aria-hidden="true"></span>Previsione</li>
+    }
+    <li><span class="intervallo" aria-hidden="true"></span>Intervallo di previsione al 95%</li>
+  </ul>
+  <div #area class="area-previsione" role="img"
+    [attr.aria-label]="titolo() + '. Storico a sinistra e previsione a destra in ' + scala().unita + '. ' + orizzonti[orizzonte()].descrizione">
+  </div>
+  <p class="nota">
+    Dati dimostrativi. La previsione parte dal periodo in corso.
+    @if (metrica() === 'costi') {
+      Il costo della componente energia si ottiene applicando ai consumi una tariffa simulata che varia ogni giorno.
+    }
+    @if (metrica() === 'produzione') {
+      Stagionalità ricavata dal dataset dimostrativo Buby Green e variabilità giornaliera simulata.
+    }
+    @if (totale()) {
+      @if (metrica() === 'produzione') {
+        I valori sommano la produzione dei quattro impianti.
+      } @else if (metrica() === 'consumi') {
+        I valori sommano i consumi di famiglie, aziende ed enti.
+      }
+    }
+  </p>
+
+  <details #dettagli (toggle)="valoriAperti.set(dettagli.open)">
+    <summary>Valori del grafico</summary>
+    @if (valoriAperti()) {
+      <div class="tabella">
+        @for (traccia of serie(); track traccia.nome) {
+          <table>
+            @if (confronto()) {
+              <caption>{{ traccia.nome }}</caption>
+            }
+            <thead>
+              <tr>
+                <th scope="col">Periodo</th>
+                <th scope="col">Storico ({{ scala().unita }})</th>
+                <th scope="col">Previsione ({{ scala().unita }})</th>
+                <th scope="col">Limite inferiore</th>
+                <th scope="col">Limite superiore</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (punto of traccia.righe; track punto.istante; let indice = $index) {
+                <tr>
+                  <th scope="row">
+                    {{ punto.data }}
+                    @if (indice === orizzonti[orizzonte()].puntiPerLato) { · Inizio previsione }
+                  </th>
+                  @if (punto.minimo === null || punto.massimo === null) {
+                    <td>{{ formato().format(punto.valore) }}</td><td>—</td><td>—</td><td>—</td>
+                  } @else {
+                    <td>—</td>
+                    <td>{{ formato().format(punto.valore) }}</td>
+                    <td>{{ formato().format(punto.minimo) }}</td>
+                    <td>{{ formato().format(punto.massimo) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+  </details>
+</section>

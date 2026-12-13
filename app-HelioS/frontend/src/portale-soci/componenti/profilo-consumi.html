@@ -1,0 +1,8 @@
+<section class="storico" aria-labelledby="titolo-profilo">
+  <h2 id="titolo-profilo">{{ titolo() }}</h2>
+  <p>{{ descrizione() }}</p>
+  @if (messaggio()) { <p>{{ messaggio() }}</p> }
+  @if (profilo().length) {
+    <div #area class="h-72 w-full" role="img" [attr.aria-label]="etichettaGrafico()"></div>
+  }
+</section>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>diagrams · HelioS</title>
+  <link rel="stylesheet" href="guida.css">
+</head>
+<body>
+  <main>
+    <header><a href="index.html">← indice</a><h1>diagrams</h1></header>
+    <nav aria-label="Diagrammi">
+      <a href="../docs/diagrams/system/system.html">Sistema</a>
+    </nav>
+    <section id="postgres">
+      <h2>PostgreSQL</h2>
+      <p>Il database <code>helios</code> usa PostgreSQL 17 con TimescaleDB. Ogni area ha uno schema: <code>anagrafica</code>, <code>misure</code>, <code>attivita</code>, <code>economico</code> e <code>analytics</code>. Le misure di inverter e POD sono hypertable, con aggregati orari, giornalieri e mensili.</p>
+      <p>Ogni servizio ha un ruolo: <code>ingestione_dati_produzione</code>, <code>portale_soci</code>, <code>portale_interno</code>, <code>economico_finanziario</code> e <code>ml_worker</code>. L’utente <code>admin</code> serve solo per le migrazioni e il backup.</p>
+      <nav aria-label="Viste PostgreSQL">
+        <a href="../docs/diagrams/db/postgres/schema.svg">Schema e permessi</a>
+      </nav>
+      <pre><code>docs/
+└── diagrams/
+    └── db/
+        └── postgres/
+            ├── schema.d2   // Sorgente dello schema e dei permessi
+            └── schema.svg  // Schemi per area, TimescaleDB e ruoli</code></pre>
+    </section>
+  </main>
+</body>
+</html>

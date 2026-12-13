@@ -1,0 +1,57 @@
+<main class="contenitore dashboard">
+  <header appTestataInterna [titolo]="titolo" [demo]="!!risultato()?.demo"
+    [descrizione]="metrica === 'consumi' ? 'Energia consumata dalla comunità energetica' : 'Energia generata dagli impianti della comunità energetica'"></header>
+
+  @if (usaCategorie) {
+    <div class="filtro">
+      <label for="categoria">Categoria</label>
+      <select id="categoria" #selettore [value]="categoria()" (change)="aggiornaCategoria(selettore.value)">
+        @for (opzione of categorie; track opzione.valore) {
+          <option [value]="opzione.valore">{{ opzione.nome }}</option>
+        }
+      </select>
+    </div>
+  } @else {
+    <div class="filtro"><label for="impianto">Impianto</label>
+      <select id="impianto" #scelta [value]="impianto()" (change)="impianto.set(scelta.value)">
+        <option value="">Tutti gli impianti</option>
+        @for (id of impianti(); track id) { <option [value]="id">{{ id }}</option> }
+      </select>
+    </div>
+  }
+
+  @if (risultato()) {
+    <div class="indicatori" aria-live="polite">
+      <section class="scheda indicatore">
+        <h2>Totale ultimi 30 giorni</h2>
+        <p>{{ numero.format(totale30()) }} <span>kWh</span></p>
+      </section>
+      <section class="scheda indicatore">
+        <h2>Totale ultimi 12 mesi</h2>
+        <p>{{ numero.format(totaleAnno()) }} <span>kWh</span></p>
+      </section>
+    </div>
+
+    <div class="grafici">
+      <app-grafico-energia titolo="Ultimi 30 giorni" descrizione="Energia giornaliera in kWh" [punti]="giorni()" [intervalloEtichette]="5" [impilato]="impilato()"
+        [messaggioVuoto]="usaCategorie ? 'Nessun dato disponibile per questa categoria.' : 'Nessun dato disponibile.'" />
+      <app-grafico-energia titolo="Ultimi 12 mesi" descrizione="Energia mensile in kWh" [punti]="mesi()" [impilato]="impilato()"
+        [messaggioVuoto]="usaCategorie ? 'Nessun dato disponibile per questa categoria.' : 'Nessun dato disponibile.'" />
+      <div class="scheda grafico">
+        <app-profilo-consumi titolo="Profilo orario" descrizione="Media per ora negli ultimi 30 giorni (kWh). Orari italiani. Valori intermedi interpolati."
+          [etichettaGrafico]="'Profilo orario · ' + titolo" [profilo]="ore()" tema="dark" colore="#93c7ff"
+          [messaggio]="ore().length ? '' : (usaCategorie ? 'Nessun dato disponibile per questa categoria.' : 'Nessun dato disponibile.')" />
+      </div>
+    </div>
+  }
+  @if (metrica === 'produzione') {
+    @if (stime().length) {
+      <app-grafico-energia titolo="Produzione prevista per impianto" descrizione="Stima mensile in kWh per tutti gli impianti" [punti]="stime()" />
+      @for (p of produzione()?.impianti; track p.idImpianto) {
+        <p>{{ p.idImpianto }} · Calcolata il {{ p.calcolataIl | date:'dd/MM/yyyy HH:mm' }}</p>
+      }
+    } @else if (produzione() === null) { <p>Servizio previsioni non disponibile.</p> }
+    @else if (produzione()) { <p>Previsione non ancora disponibile</p> }
+    @else { <p>Caricamento previsioni…</p> }
+  }
+</main>

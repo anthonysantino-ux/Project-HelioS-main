@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "files": [
+    "avvio-portale-interno.ts"
+  ]
+}

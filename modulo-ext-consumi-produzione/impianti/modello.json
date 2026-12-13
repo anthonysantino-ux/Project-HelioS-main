@@ -1,0 +1,9 @@
+{
+  "id_impianto": "",
+  "id_inverter": "",
+  "inizio_intervallo": "",
+  "timestamp": "",
+  "potenza_ac_w": 0.0,
+  "energia_ac_intervallo_wh": 0.0,
+  "energia_ac_totale_wh": 0.0
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "mese": "2025-06",
+    "prelievo": 2293.652432,
+    "condivisa": 2077.475512,
+    "quota": 90.57,
+    "beneficio": 207.75
+  },
+  {
+    "mese": "2025-07",
+    "prelievo": 2465.243122,
+    "condivisa": 2157.586618,
+    "quota": 87.52,
+    "beneficio": 215.76
+  },
+  {
+    "mese": "2025-08",
+    "prelievo": 2317.328526,
+    "condivisa": 1947.687192,
+    "quota": 84.05,
+    "beneficio": 194.77
+  },
+  {
+    "mese": "2025-09",
+    "prelievo": 2366.633396,
+    "condivisa": 1759.792897,
+    "quota": 74.36,
+    "beneficio": 175.98
+  },
+  {
+    "mese": "2025-10",
+    "prelievo": 2464.266788,
+    "condivisa": 1548.164153,
+    "quota": 62.82,
+    "beneficio": 154.82
+  },
+  {
+    "mese": "2025-11",
+    "prelievo": 2219.206967,
+    "condivisa": 1047.655644,
+    "quota": 47.21,
+    "beneficio": 104.77
+  },
+  {
+    "mese": "2025-12",
+    "prelievo": 2465.243122,
+    "condivisa": 1033.244152,
+    "quota": 41.91,
+    "beneficio": 103.32
+  },
+  {
+    "mese": "2026-01",
+    "prelievo": 2390.797657,
+    "condivisa": 1096.255042,
+    "quota": 45.85,
+    "beneficio": 109.63
+  },
+  {
+    "mese": "2026-02",
+    "prelievo": 2169.413944,
+    "condivisa": 1243.822523,
+    "quota": 57.33,
+    "beneficio": 124.38
+  },
+  {
+    "mese": "2026-03",
+    "prelievo": 2392.262158,
+    "condivisa": 1618.409759,
+    "quota": 67.65,
+    "beneficio": 161.84
+  },
+  {
+    "mese": "2026-04",
+    "prelievo": 2366.633396,
+    "condivisa": 1865.694636,
+    "quota": 78.83,
+    "beneficio": 186.57
+  },
+  {
+    "mese": "2026-05",
+    "prelievo": 2317.3276,
+    "condivisa": 1955.515114,
+    "quota": 84.39,
+    "beneficio": 195.55
+  }
+]

@@ -1,0 +1,29 @@
+<section class="storico" aria-labelledby="titolo-giornaliero">
+  <h2 id="titolo-giornaliero">Prelievo giorno per giorno</h2>
+  <p>Ogni barra indica il totale prelevato in un giorno (kWh).</p>
+  <p class="legenda"><span>Energia non condivisa</span><span>Energia condivisa attribuita</span></p>
+  <div class="grafico-giornaliero">
+    <div class="asse-giornaliero" aria-hidden="true">
+      <span class="unita-giornaliera">kWh</span>
+      @for (tacca of taccheGiornaliere(); track tacca) {
+        <span class="tacca-giornaliera" [style.top.%]="100 * (1 - tacca / massimoGiornaliero())">
+          {{ kwhGiornalieri.format(tacca) }}
+        </span>
+      }
+    </div>
+    <div class="scorrimento">
+      <div class="griglia-giornaliera" aria-hidden="true"></div>
+      <ul class="grafico giornaliero" aria-label="Prelievo dei singoli giorni in kWh">
+        @for (dato of giorni(); track dato.data; let indice = $index) {
+          <li tabindex="0" [suggerimentoBarra]="descrizioneGiorno(dato)" [attr.aria-label]="descrizioneGiorno(dato)">
+            <span class="sr-only">{{ descrizioneGiorno(dato) }}</span>
+            <span appBarraPrelievo aria-hidden="true" [prelievo]="dato.prelievo" [condivisa]="dato.condivisa" [massimo]="massimoGiornaliero()"></span>
+            @if (indice % 5 === 0 || indice === giorni().length - 1) {
+              <small aria-hidden="true">{{ giorno(dato.data) }}</small>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

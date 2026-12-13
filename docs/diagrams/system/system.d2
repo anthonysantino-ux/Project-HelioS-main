@@ -1,0 +1,64 @@
+direction: down
+vars: {d2-config: {layout-engine: elk}}
+**.style.font: mono
+**.style.stroke: "#202535"
+**.style.font-color: "#202535"
+(*** -> ***)[*].style: {
+  stroke: "#202535"
+  font-color: "#383aa3"
+  italic: true
+}
+
+classes: {
+  persona: {shape: person; style.fill: "#66ace0"}
+  portale: {shape: hexagon; style.fill: "#c6dfef"}
+  accesso: {style.stroke: "#4144ac"; style.stroke-dash: 4}
+}
+
+socio: Socio Buby Green {class: persona}
+operativo: Dipendente operativo {class: persona}
+amministrativo: Dipendente amministrativo {class: persona}
+
+buby: BUBY GREEN · COMPOSE helios-buby {
+  style: {double-border: true; fill: "#eef0f4"}
+  web: PORTALI E API {
+    style.fill: "#f8f9fc"
+    proxy: "proxy · Nginx" {
+      style.fill: white
+      link: "./system.html?modulo=proxy"
+      frontend-soci: "Portale soci\nFile Angular" {class: portale; link: "./system.html?modulo=frontend#portale-soci"}
+      frontend-interno: "Portale interno\nFile Angular" {class: portale; link: "./system.html?modulo=frontend#portale-interno"}
+    }
+    backend-csharp: "backend-csharp\nASP.NET Core · 8080" {style.fill: white; link: "./system.html?modulo=backend-csharp"}
+    python-dai: "python-dai\nPrevisioni ogni ora" {style.fill: white; link: "./system.html?modulo=python-dai"}
+
+    proxy -> backend-csharp: "gRPC-Web · portali"
+  }
+
+  dati: GESTIONE DATI {
+    style.fill: "#f8f9fc"
+    kafka: "kafka · 9092\nTopic inverter e POD" {shape: queue; style.fill: "#81cec1"; link: "./system.html?modulo=worker-dati#regole-del-flusso"}
+    worker-dati: worker-dati {
+      style.fill: white
+      acquisizione-letture: "acquisizione-letture\nPython" {link: "./system.html?modulo=worker-dati/acquisizione-letture"}
+    }
+    kafka <- worker-dati.acquisizione-letture: prepara i topic e legge le misure
+  }
+
+  db: "PostgreSQL + TimescaleDB · 5432\nSchemi anagrafica, misure, attivita, economico, analytics" {shape: cylinder; style.fill: "#81cec1"; link: "./system.html?modulo=postgres"}
+  web.backend-csharp -> db: legge storico e previsioni
+  web.python-dai -> db: "legge misure e rendiconti, scrive analytics.previsioni"
+  dati.worker-dati.acquisizione-letture -> db: salva le letture
+}
+
+generatori: SIMULATORI ESTERNI · COMPOSE helios-generatori {
+  style.fill: "#f8f9fc"
+  simulatore-inverter: "simulatore-inverter\nLetture fotovoltaiche" {style.fill: white; link: "./system.html?modulo=modulo-ext-consumi-produzione"}
+  simulatore-pod: "simulatore-pod\nLetture dei contatori" {style.fill: white; link: "./system.html?modulo=modulo-ext-consumi-produzione"}
+}
+
+socio -> buby.web.proxy: "localhost:4211" {class: accesso}
+operativo -> buby.web.proxy: "localhost:4200" {class: accesso}
+amministrativo -> buby.web.proxy: "localhost:4200" {class: accesso}
+generatori.simulatore-inverter -> buby.dati.kafka: misure inverter
+generatori.simulatore-pod -> buby.dati.kafka: misure POD

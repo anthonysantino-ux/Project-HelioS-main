@@ -1,0 +1,374 @@
+{
+  "SOC002": {
+    "profilo": [
+      {
+        "ora": 0,
+        "media_kwh": 0.124726
+      },
+      {
+        "ora": 1,
+        "media_kwh": 0.124726
+      },
+      {
+        "ora": 2,
+        "media_kwh": 0.124738
+      },
+      {
+        "ora": 3,
+        "media_kwh": 0.125244
+      },
+      {
+        "ora": 4,
+        "media_kwh": 0.134363
+      },
+      {
+        "ora": 5,
+        "media_kwh": 0.201939
+      },
+      {
+        "ora": 6,
+        "media_kwh": 0.393484
+      },
+      {
+        "ora": 7,
+        "media_kwh": 0.533591
+      },
+      {
+        "ora": 8,
+        "media_kwh": 0.397208
+      },
+      {
+        "ora": 9,
+        "media_kwh": 0.204099
+      },
+      {
+        "ora": 10,
+        "media_kwh": 0.134772
+      },
+      {
+        "ora": 11,
+        "media_kwh": 0.125283
+      },
+      {
+        "ora": 12,
+        "media_kwh": 0.124851
+      },
+      {
+        "ora": 13,
+        "media_kwh": 0.125726
+      },
+      {
+        "ora": 14,
+        "media_kwh": 0.131246
+      },
+      {
+        "ora": 15,
+        "media_kwh": 0.155819
+      },
+      {
+        "ora": 16,
+        "media_kwh": 0.23322
+      },
+      {
+        "ora": 17,
+        "media_kwh": 0.40182
+      },
+      {
+        "ora": 18,
+        "media_kwh": 0.642839
+      },
+      {
+        "ora": 19,
+        "media_kwh": 0.834089
+      },
+      {
+        "ora": 20,
+        "media_kwh": 0.835933
+      },
+      {
+        "ora": 21,
+        "media_kwh": 0.646891
+      },
+      {
+        "ora": 22,
+        "media_kwh": 0.405442
+      },
+      {
+        "ora": 23,
+        "media_kwh": 0.235211
+      }
+    ],
+    "rendiconti": [
+      {
+        "mese": "2025-06",
+        "prelievo": 221.917808,
+        "condivisa": 158.462278,
+        "quota": 71.41,
+        "beneficio": 15.85
+      },
+      {
+        "mese": "2025-07",
+        "prelievo": 229.315068,
+        "condivisa": 158.637236,
+        "quota": 69.18,
+        "beneficio": 15.86
+      },
+      {
+        "mese": "2025-08",
+        "prelievo": 229.315068,
+        "condivisa": 133.578015,
+        "quota": 58.25,
+        "beneficio": 13.36
+      },
+      {
+        "mese": "2025-09",
+        "prelievo": 221.917808,
+        "condivisa": 100.000663,
+        "quota": 45.06,
+        "beneficio": 10.0
+      },
+      {
+        "mese": "2025-10",
+        "prelievo": 229.31508,
+        "condivisa": 69.375645,
+        "quota": 30.25,
+        "beneficio": 6.94
+      },
+      {
+        "mese": "2025-11",
+        "prelievo": 221.917808,
+        "condivisa": 50.497971,
+        "quota": 22.76,
+        "beneficio": 5.05
+      },
+      {
+        "mese": "2025-12",
+        "prelievo": 229.315068,
+        "condivisa": 39.652181,
+        "quota": 17.29,
+        "beneficio": 3.97
+      },
+      {
+        "mese": "2026-01",
+        "prelievo": 229.315068,
+        "condivisa": 43.392891,
+        "quota": 18.92,
+        "beneficio": 4.34
+      },
+      {
+        "mese": "2026-02",
+        "prelievo": 207.123288,
+        "condivisa": 51.564748,
+        "quota": 24.9,
+        "beneficio": 5.16
+      },
+      {
+        "mese": "2026-03",
+        "prelievo": 229.315057,
+        "condivisa": 87.31412,
+        "quota": 38.08,
+        "beneficio": 8.73
+      },
+      {
+        "mese": "2026-04",
+        "prelievo": 221.917808,
+        "condivisa": 120.598748,
+        "quota": 54.34,
+        "beneficio": 12.06
+      },
+      {
+        "mese": "2026-05",
+        "prelievo": 229.315068,
+        "condivisa": 148.950044,
+        "quota": 64.95,
+        "beneficio": 14.9
+      }
+    ]
+  },
+  "SOC010": {
+    "profilo": [
+      {
+        "ora": 0,
+        "media_kwh": 0.287493
+      },
+      {
+        "ora": 1,
+        "media_kwh": 0.287493
+      },
+      {
+        "ora": 2,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 3,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 4,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 5,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 6,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 7,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 8,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 9,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 10,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 11,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 12,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 13,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 14,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 15,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 16,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 17,
+        "media_kwh": 3.942692
+      },
+      {
+        "ora": 18,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 19,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 20,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 21,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 22,
+        "media_kwh": 0.286741
+      },
+      {
+        "ora": 23,
+        "media_kwh": 0.286741
+      }
+    ],
+    "rendiconti": [
+      {
+        "mese": "2025-06",
+        "prelievo": 1288.421661,
+        "condivisa": 1212.372245,
+        "quota": 94.1,
+        "beneficio": 121.24
+      },
+      {
+        "mese": "2025-07",
+        "prelievo": 1384.809916,
+        "condivisa": 1300.684175,
+        "quota": 93.93,
+        "beneficio": 130.07
+      },
+      {
+        "mese": "2025-08",
+        "prelievo": 1301.721321,
+        "condivisa": 1211.183101,
+        "quota": 93.04,
+        "beneficio": 121.12
+      },
+      {
+        "mese": "2025-09",
+        "prelievo": 1329.417519,
+        "condivisa": 1220.419887,
+        "quota": 91.8,
+        "beneficio": 122.04
+      },
+      {
+        "mese": "2025-10",
+        "prelievo": 1384.261476,
+        "condivisa": 1188.660757,
+        "quota": 85.87,
+        "beneficio": 118.87
+      },
+      {
+        "mese": "2025-11",
+        "prelievo": 1246.603144,
+        "condivisa": 942.160303,
+        "quota": 75.58,
+        "beneficio": 94.22
+      },
+      {
+        "mese": "2025-12",
+        "prelievo": 1384.809916,
+        "condivisa": 965.155457,
+        "quota": 69.7,
+        "beneficio": 96.52
+      },
+      {
+        "mese": "2026-01",
+        "prelievo": 1342.991399,
+        "condivisa": 990.587844,
+        "quota": 73.76,
+        "beneficio": 99.06
+      },
+      {
+        "mese": "2026-02",
+        "prelievo": 1218.632726,
+        "condivisa": 997.080594,
+        "quota": 81.82,
+        "beneficio": 99.71
+      },
+      {
+        "mese": "2026-03",
+        "prelievo": 1343.814058,
+        "condivisa": 1211.115727,
+        "quota": 90.13,
+        "beneficio": 121.11
+      },
+      {
+        "mese": "2026-04",
+        "prelievo": 1329.417519,
+        "condivisa": 1231.76437,
+        "quota": 92.65,
+        "beneficio": 123.18
+      },
+      {
+        "mese": "2026-05",
+        "prelievo": 1301.721321,
+        "condivisa": 1219.260282,
+        "quota": 93.67,
+        "beneficio": 121.93
+      }
+    ]
+  }
+}

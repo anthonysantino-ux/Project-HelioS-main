@@ -1,0 +1,45 @@
+name: helios-generatori
+
+services:
+  simulatore-inverter:
+    build: .
+    command: ["python", "impianti/generatore.py"]
+    init: true
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    networks: [dati]
+    volumes:
+      - ../data/Buby_Green_Dataset_Completo.xlsx:/data/Buby_Green_Dataset_Completo.xlsx:ro
+      - ./config.json:/app/config.json:ro
+      - stato-impianti:/stato/impianti
+      - ../script-genera-dataset/output:/storico:ro
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  simulatore-pod:
+    build: .
+    command: ["python", "pod/generatore.py"]
+    init: true
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    networks: [dati]
+    volumes:
+      - ../data/Buby_Green_Dataset_Completo.xlsx:/data/Buby_Green_Dataset_Completo.xlsx:ro
+      - ./config.json:/app/config.json:ro
+      - stato-pod:/stato/pod
+      - ../script-genera-dataset/output:/storico:ro
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+networks:
+  dati:
+    external: true
+    name: ${HELIOS_NETWORK:-helios-dati}
+
+volumes:
+  stato-impianti:
+  stato-pod:

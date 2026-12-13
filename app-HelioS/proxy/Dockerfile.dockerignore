@@ -1,0 +1,8 @@
+**
+!frontend/
+!frontend/**
+**/node_modules
+**/dist
+**/.angular
+!proxy/
+!proxy/nginx.conf

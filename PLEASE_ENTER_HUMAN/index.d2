@@ -1,0 +1,23 @@
+# Rigenera index.html con python3 PLEASE_ENTER_HUMAN/genera.py dalla radice.
+vars: {d2-config: {layout-engine: elk}}
+direction: down
+**.style.font: mono
+**.style.stroke: "#202535"
+**.style.font-color: "#202535"
+
+ingresso: "benvenuto in HelioS" {shape: person; style.fill: "#66ace0"}
+tecnica: "tecnico" {
+  style: {fill: "#eef0f4"; double-border: true}
+  link: "./tecnica.html"
+  avvio: primo avvio {shape: hexagon; style.fill: "#c6dfef"; link: "./primo-avvio.html"}
+  diagrams: diagrams {shape: package; style.fill: white; link: "./diagram.html"}
+}
+docs: "doc" {
+  style: {fill: "#fff7df"; double-border: true}
+  link: "./specifiche.html"
+  commessa: commessa {shape: page; style.fill: "#f2ca62"; link: "../docs/Progetto_Laboratorio_Integrato_Buby_Group_DAI-WSA.pdf"}
+  cer: "CER - comunità energetiche" {shape: cloud; style.fill: white; link: "./specifiche.html#comunita"}
+  casi: casi d’uso {shape: diamond; style.fill: "#c6dfef"; link: "./specifiche.html#casi"}
+}
+ingresso -> tecnica: avvia il progetto {style: {stroke: "#4144ac"; stroke-dash: 4; italic: true}}
+ingresso -> docs: scopri come funziona {style: {stroke: "#4144ac"; stroke-dash: 4; italic: true}}

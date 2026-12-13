@@ -1,0 +1,6 @@
+## Come lavorare
+
+- **Scriviamo codice facile da seguire.** Diamo a file e funzioni nomi che descrivono il loro compito. Ogni funzione svolge un compito preciso. Introduciamo un’astrazione solo quando semplifica il codice che la usa.
+- **Definiamo le API nel contratto Protobuf.** Prima di aggiungere un metodo, individuiamo il portale che lo chiama e i dati che gli servono. Definiamo il metodo RPC e i suoi messaggi nel file condiviso e aggiorniamo la guida alle API. [helios.proto](../proto/helios/v1/helios.proto) · [Guida alle API](../proto/contratto-proto.md)
+- **Usiamo il codice generato dal contratto.** C# implementa i servizi gRPC. In Angular i componenti chiamano un servizio dedicato, che usa il client Connect per inviare le richieste gRPC-Web attraverso Nginx. [Esempio nel portale soci](../app-HelioS/frontend/src/portale-soci/api/letture-e-consumi.service.ts)
+- **Commentiamo il perché.** Dentro una funzione spieghiamo le scelte che il codice da solo lascia implicite. Per esempio, confermiamo la lettura a Kafka dopo il salvataggio in PostgreSQL perché un errore di scrittura deve permettere un nuovo tentativo.

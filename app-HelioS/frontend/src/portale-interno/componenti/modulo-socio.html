@@ -1,0 +1,13 @@
+<form class="scheda" #form="ngForm" (ngSubmit)="salva.emit()">
+  <h2>{{ modo() === 'nuovo' ? 'Nuovo socio' : 'Modifica socio ' + dati().id }}</h2>
+  @if (modo() === 'modifica') { <p>Lascia vuoti nome, cognome e denominazione per conservare i valori oscurati.</p> }
+  <fieldset [disabled]="occupato()"><div class="campi">
+    <label>Codice socio<input name="id" required pattern=".*\S.*" [(ngModel)]="dati().id" [readonly]="modo() === 'modifica'"></label>
+    @for (campo of riservati(); track campo) {
+      <label>{{ campo[0].toUpperCase() + campo.slice(1) }}<input [name]="campo" [(ngModel)]="dati()[campo]"></label>
+    }
+    <label>Email<input type="email" email name="email" [(ngModel)]="dati().email"></label>
+    <label>Telefono<input type="tel" name="telefono" [(ngModel)]="dati().telefono"></label>
+  </div><div class="azioni"><button type="submit" [disabled]="form.invalid">Salva</button>
+    <button type="button" (click)="annulla.emit()">Annulla</button></div></fieldset>
+</form>

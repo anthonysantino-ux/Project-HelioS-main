@@ -1,0 +1,146 @@
+name: helios-buby
+
+services:
+  kafka:
+    image: apache/kafka:4.1.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_LOG_RETENTION_BYTES: 134217728
+      KAFKA_LOG_SEGMENT_BYTES: 16777216
+    volumes:
+      - kafka-dati:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--list"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    networks: [dati]
+
+  postgres:
+    image: timescale/timescaledb:2.32.1-pg17
+    ports: 
+    - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: helios
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin_locale}
+      INGESTIONE_PASSWORD: ${INGESTIONE_PASSWORD:-ingestione_locale}
+      PORTALE_SOCI_PASSWORD: ${PORTALE_SOCI_PASSWORD:-portale_soci_locale}
+      PORTALE_INTERNO_PASSWORD: ${PORTALE_INTERNO_PASSWORD:-portale_interno_locale}
+      ECONOMICO_PASSWORD: ${ECONOMICO_PASSWORD:-economico_locale}
+      ML_PASSWORD: ${ML_PASSWORD:-ml_locale}
+    volumes:
+      - postgres-dati:/var/lib/postgresql/data
+      # Migrazioni eseguite solo sul primo avvio di un volume nuovo
+      - ./postgres/migrazioni:/docker-entrypoint-initdb.d:ro
+      # Script di importazione dei CSV, lanciati a mano con psql
+      - ./postgres/importa:/importa:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "admin", "-d", "helios"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [dati]
+
+  backup:
+    image: postgres:17-bookworm
+    init: true
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGDATABASE: helios
+      PGUSER: admin
+      PGPASSWORD: ${POSTGRES_PASSWORD:-admin_locale}
+      COPIE_DA_TENERE: 7
+    volumes:
+      - ../backup:/backup
+      - ./postgres/backup.sh:/backup.sh:ro
+    command: ["bash", "/backup.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [dati]
+
+  worker-dati:
+    build: ./worker-dati/acquisizione-letture
+    init: true
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DATABASE_URL: postgresql://ingestione_dati_produzione:${INGESTIONE_PASSWORD:-ingestione_locale}@postgres:5432/helios
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [dati]
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  python-dai:
+    build: ./python-dai
+    init: true
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGDATABASE: helios
+      PGUSER: ml_worker
+      PGPASSWORD: ${ML_PASSWORD:-ml_locale}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [dati]
+
+  backend-csharp:
+    build:
+      context: ./backend-csharp
+      additional_contexts:
+        contratti: ../proto
+    init: true
+    environment:
+      PGHOST: postgres
+      PGDATABASE: helios
+      PORTALE_SOCI_USER: portale_soci
+      PORTALE_SOCI_PASSWORD: ${PORTALE_SOCI_PASSWORD:-portale_soci_locale}
+      PORTALE_INTERNO_USER: portale_interno
+      PORTALE_INTERNO_PASSWORD: ${PORTALE_INTERNO_PASSWORD:-portale_interno_locale}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [dati, frontend]
+
+  proxy:
+    build:
+      context: .
+      dockerfile: proxy/Dockerfile
+      additional_contexts:
+        contratti: ../proto
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-4200}:4200"
+      - "127.0.0.1:${FRONTEND_SOCI_PORT:-4211}:4201"
+    depends_on:
+      - backend-csharp
+    networks: [frontend]
+
+networks:
+  frontend: {}
+  dati:
+    name: ${HELIOS_NETWORK:-helios-dati}
+
+volumes:
+  kafka-dati:
+  postgres-dati:

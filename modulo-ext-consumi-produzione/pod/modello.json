@@ -1,0 +1,33 @@
+{
+  "UrbanDataset": {
+    "context": {
+      "producer": {"id": "HelioS-simulatore"},
+      "timeZone": "+00:00",
+      "timestamp": "",
+      "coordinates": {"format": "WGS84-DD", "latitude": 0.0, "longitude": 0.0},
+      "language": "IT",
+      "note": "Misure simulate; POD fittizi; coordinate indicative del comune."
+    },
+    "specification": {
+      "version": "2.0",
+      "id": {"value": "M1ElectricUserDevice-2.0", "schemeID": "SCPS"},
+      "name": "M1 Electric User Device",
+      "uri": "https://smartcityplatform.enea.it/specification/semantic/2.0/ontology/scps-ontology-2.0.owl#M1ElectricUserDevice",
+      "properties": {
+        "propertyDefinition": [
+          {"propertyName": "PODID", "dataType": "string"},
+          {"propertyName": "EnergyCommunityID", "dataType": "string"},
+          {"propertyName": "PrimarySubstationID", "dataType": "string"},
+          {"propertyName": "WithdrawnActiveEnergy", "dataType": "double", "unitOfMeasure": "kilowattHour"},
+          {"propertyName": "WithdrawnActiveEnergyReading", "dataType": "double", "unitOfMeasure": "kilowattHour"},
+          {"propertyName": "FeedInActiveEnergy", "dataType": "double", "unitOfMeasure": "kilowattHour"},
+          {"propertyName": "FeedInActiveEnergyReading", "dataType": "double", "unitOfMeasure": "kilowattHour"},
+          {"propertyName": "period", "subProperties": {"propertyName": ["start_ts", "end_ts"]}},
+          {"propertyName": "start_ts", "dataType": "dateTime", "unitOfMeasure": "dimensionless"},
+          {"propertyName": "end_ts", "dataType": "dateTime", "unitOfMeasure": "dimensionless"}
+        ]
+      }
+    },
+    "values": {"line": []}
+  }
+}

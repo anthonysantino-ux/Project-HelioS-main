@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deployment · Buby Green</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: white; color: #202535; font: 16px/1.55 Inter, system-ui, sans-serif }
+  main { margin: auto; max-width: 100rem }
+  main > svg { display: block; width: 100%; height: auto }
+  svg a:hover, svg a:focus-visible { filter: drop-shadow(0 2px 5px #25474660); cursor: pointer }
+  dialog { width: min(46rem, 94vw); max-height: 86vh; max-height: 86dvh; padding: 0; border: 1px solid #c2d6d2; border-radius: 16px; box-shadow: 0 18px 80px #152b4040; color: inherit }
+  dialog[open] { display: flex; flex-direction: column }
+  dialog::backdrop { background: #18293570 }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 1rem 1.4rem; background: #ddf3ee; border-bottom: 1px solid #c2d6d2 }
+  h1 { margin: 0; font-size: 1.25rem }
+  button { flex: none; padding: .45rem .8rem; background: white; color: inherit; border: 1px solid #a3c7bf; border-radius: 8px; font: inherit; cursor: pointer }
+  article { overflow: auto; overscroll-behavior: contain; padding: .4rem 1.4rem 1.2rem; overflow-wrap: anywhere }
+  body:has(dialog[open]) { overflow: hidden }
+  h2, h3 { line-height: 1.25; margin: 1.5em 0 .5em }
+  a { color: #116659 } pre, code { font-family: ui-monospace, monospace; font-size: .92em }
+  code { background: #eff4f4; padding: .1em .25em; border-radius: 3px }
+  pre { background: #eff4f4; padding: 1em; overflow-x: auto; border-radius: 8px }
+  pre code { padding: 0 } table { border-collapse: collapse; width: 100% }
+  td, th { padding: .45em .6em; border: 1px solid #d7e0df; text-align: left } th { background: #edf6f4 }
+</style>
+</head>
+<body>
+<main aria-label="Diagramma di deployment"><!-- GRAFICO --></main>
+<dialog aria-labelledby="titolo">
+  <header><h1 id="titolo"></h1><button type="button" autofocus>Chiudi</button></header>
+  <article tabindex="0" aria-labelledby="titolo"></article>
+</dialog>
+<!-- DOCUMENTI -->
+<script>
+  const pannello = document.querySelector('dialog');
+  const testo = pannello.querySelector('article');
+  const documenti = new Map([...document.querySelectorAll('template[data-percorso]')].map(modello =>
+    [new URL(modello.dataset.percorso, document.baseURI).href, modello]));
+  function apri(indirizzo) {
+    let url = new URL(indirizzo, document.baseURI);
+    // Anche chi parte dal file SVG arriva qui con il modulo già selezionato.
+    if (url.pathname === location.pathname && url.searchParams.has('modulo')) {
+      const modulo = url.searchParams.get('modulo');
+      const scheda = [...documenti.values()].find(elemento => elemento.dataset.modulo === modulo);
+      if (!scheda) return false;
+      url = new URL(scheda.dataset.percorso + url.hash, document.baseURI);
+    }
+    const sezione = url.hash.slice(1);
+    url.hash = '';
+    const modello = documenti.get(url.href);
+    if (!modello) return false;
+    testo.replaceChildren(modello.content.cloneNode(true));
+    const titolo = testo.querySelector('h1');
+    document.querySelector('#titolo').textContent = titolo.textContent;
+    titolo.remove();
+    // I link nel README sono relativi alla cartella del modulo.
+    for (const link of testo.querySelectorAll('a[href]')) {
+      link.href = new URL(link.getAttribute('href'), url).href;
+    }
+    if (!pannello.open) pannello.showModal();
+    testo.scrollTop = 0;
+    if (sezione) {
+      const intestazione = [...testo.querySelectorAll('h2,h3')].find(h =>
+        h.textContent.toLowerCase().replace(/\s+/g, '-') === sezione);
+      intestazione?.scrollIntoView({block: 'start'});
+    }
+    return true;
+  }
+  document.addEventListener('click', evento => {
+    const link = evento.target.closest('a[href]');
+    if (link && !evento.ctrlKey && !evento.metaKey && !evento.shiftKey &&
+        apri(link.getAttribute('href'))) evento.preventDefault();
+  });
+  if (location.search) apri(location.href);
+  pannello.addEventListener('close', () => {
+    if (new URL(location.href).searchParams.has('modulo')) history.replaceState(null, '', location.pathname);
+  });
+  pannello.querySelector('button').onclick = () => pannello.close();
+  pannello.addEventListener('click', evento => {
+    if (evento.target !== pannello) return;
+    const r = pannello.getBoundingClientRect();
+    if (evento.clientX < r.left || evento.clientX > r.right ||
+        evento.clientY < r.top || evento.clientY > r.bottom) pannello.close();
+  });
+</script>
+</body>
+</html>

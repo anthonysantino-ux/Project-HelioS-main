@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  @apply bg-[#f5f6ef] font-[family-name:"DM_Sans",system-ui,sans-serif] text-[#17382e];
+  @apply [--bordo-scheda-cliente:#3f6b5b];
+}
+
+* { @apply box-border; }
+body { @apply m-0; }
+header, main { @apply m-auto max-w-5xl px-[clamp(1rem,4vw,3rem)] py-[1.4rem]; }
+header, .testata { @apply flex flex-wrap items-center justify-between gap-4; }
+header.barra-navigazione {
+  @apply max-w-none bg-[#174b3b] text-white;
+  @apply px-[max(clamp(1rem,4vw,3rem),calc((100%-58rem)/2))];
+}
+.barra-navigazione .esci, .barra-navigazione .apri-menu { @apply border-[#91b5a5] bg-[#174b3b] text-white; }
+.barra-navigazione .esci { @apply rounded-lg border border-[#91b5a5] px-[.7rem] py-[.4rem]; }
+.barra-navigazione :focus-visible { @apply outline-white; }
+header strong { @apply text-[1.35rem]; }
+.menu-desktop { @apply flex flex-wrap gap-[.4rem]; }
+.barra-navigazione nav a { @apply block rounded-lg px-3 py-[.55rem]; }
+.barra-navigazione nav a:hover, .barra-navigazione nav a[aria-current="page"] { @apply bg-[#2b6855]; }
+.barra-navigazione nav a[aria-current="page"] { @apply font-bold; }
+.barra-navigazione .apri-menu, .menu-mobile { @apply hidden; }
+.menu-mobile:popover-open {
+  @apply fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(17rem,90vw)];
+  @apply bg-[#174b3b] p-4 text-inherit [box-shadow:0_0_2rem_#17382e33];
+}
+.schede { @apply my-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4; }
+.storico, .riepilogo, .schede .p-card, .scheda-letture { @apply border border-(--bordo-scheda-cliente); }
+.schede .p-card { @apply h-full; }
+.schede dt { @apply text-[.9rem]; }
+.schede dd { @apply mx-0 mt-[.4rem] mb-0 text-[1.45rem] font-bold; }
+.scenario { @apply mt-4 flex flex-wrap items-end gap-4; }
+.scenario input, .pulsante { @apply rounded-lg border border-[#9daea1] bg-white p-[.6rem]; }
+.scenario input { @apply w-32; }
+header span, label, small { @apply text-[.85rem]; }
+.testata { @apply mx-0 mt-4 mb-8; }
+h1, h2, p { @apply m-0; }
+h1 { @apply font-[family-name:Georgia,serif] text-[clamp(2.3rem,5vw,3.6rem)] font-medium; }
+h2 { @apply text-[1.15rem]; }
+p { @apply leading-normal; }
+label { @apply mb-[.35rem] block; }
+select, button { @apply cursor-pointer text-inherit [font:inherit]; }
+select { @apply rounded-lg border border-[#9daea1] bg-white p-[.65rem]; }
+.riepilogo { @apply grid grid-cols-[3fr_2fr] overflow-hidden rounded-2xl bg-[#174b3b] text-white; }
+.riepilogo > * { @apply p-[clamp(1.4rem,4vw,2.5rem)]; }
+.riepilogo aside { @apply bg-[#e2edcf] text-[#17382e]; }
+.numero, .importo { @apply mx-0 my-[.65rem] font-[family-name:Georgia,serif] leading-[1.2]; }
+.numero { @apply text-[4rem]; }
+.numero small, .importo { @apply text-[2.7rem]; }
+.misura { @apply mx-0 mt-6 mb-[.7rem] h-[.65rem] overflow-hidden rounded-2xl bg-[#729888]; }
+.misura i { @apply block h-full w-(--quota) bg-[#d1ef86]; }
+details { @apply py-4; }
+summary { @apply w-fit cursor-pointer; }
+details p { @apply mt-[.7rem] max-w-[65ch]; }
+.storico { @apply my-[1.2rem] rounded-2xl bg-white p-6; }
+.storico h2 { @apply text-[1.5rem]; }
+.grafici-previsione { @apply grid grid-cols-1 gap-4; }
+.legenda { @apply my-4 flex flex-wrap gap-4 text-[.85rem]; }
+.legenda span::before { @apply mr-[.4rem] inline-block size-[.8rem] bg-[#bdcec3] content-['']; }
+.legenda span:last-child::before, .barra i { @apply bg-[#287554]; }
+.scorrimento { @apply overflow-x-auto p-1; }
+.grafico { @apply grid auto-cols-[minmax(2.75rem,1fr)] grid-flow-col; }
+.grafico-giornaliero { @apply grid grid-cols-[auto_minmax(0,1fr)] gap-[.4rem] [--altezza-barre:8rem]; }
+.grafico-giornaliero .scorrimento { @apply relative; }
+.asse-giornaliero { @apply relative mt-4 h-(--altezza-barre) min-w-14 text-[.75rem]; }
+.unita-giornaliera { @apply absolute right-1 bottom-[calc(100%+.55rem)]; }
+.tacca-giornaliera { @apply absolute right-1 -translate-y-1/2; }
+.griglia-giornaliera {
+  @apply pointer-events-none absolute inset-x-1 top-4 h-(--altezza-barre) border-b border-b-[#b3c2b6];
+  @apply bg-[repeating-linear-gradient(to_bottom,#dce4da_0_1px,transparent_1px_25%)];
+}
+.giornaliero .colonna { @apply h-(--altezza-barre); }
+.giornaliero { @apply m-0 list-none auto-cols-[minmax(1.5rem,1fr)] pt-3; }
+.giornaliero li { @apply relative pb-6; }
+.giornaliero .barra { @apply overflow-hidden rounded-t-sm; }
+.giornaliero small { @apply absolute bottom-0 left-0 whitespace-nowrap; }
+button {
+  @apply rounded-sm bg-transparent p-1 [border:0];
+  @apply [border-bottom:3px_solid_transparent];
+}
+button small { @apply block text-[.7rem]; }
+button[aria-pressed="true"] { @apply border-b-[#205840] bg-[#edf4e0] font-bold; }
+.colonna { @apply mb-2 flex h-32 items-end justify-center; }
+.barra { @apply flex w-[min(75%,2rem)] items-end bg-[#bdcec3]; }
+.barra i { @apply w-full; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-[#205840]; }
+
+@media (max-width: 38rem) {
+  .riepilogo { @apply grid-cols-[1fr]; }
+  .storico { @apply p-4; }
+}
+
+@media (max-width: 52rem) {
+  .menu-desktop { @apply hidden; }
+  .barra-navigazione .apri-menu, .menu-mobile:popover-open { @apply block; }
+}
+
+.stima { text-align: center; }
+.stima small { display: block; }
+.stima .barra { background: #efd498; border: 1px dashed #735314; }

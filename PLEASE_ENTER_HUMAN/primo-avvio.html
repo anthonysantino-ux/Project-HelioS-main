@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title> avvio · HelioS</title>
+  <link rel="stylesheet" href="guida.css">
+</head>
+<body><main>
+<header><a href="index.html">← indice</a><h1>primo avvio</h1>
+<p>Apri il terminale e la cartella <code>Project-HelioS</code> nel Finder o in Esplora file.</p><p>Scrivi i comandi non copiarli pls.</p></header>
+
+<section><h2>1. Genera storico</h2>
+<p>Da terminale:</p>
+<pre><code>cd Project-HelioS</code></pre>
+<p>Verifica se hai <code>uv</code>.</p>
+<pre><code>uv --version</code></pre>
+<p>Se si, prosegui. Se no, <a href="https://docs.astral.sh/uv/getting-started/installation/">scarica uv</a>.</p>
+<pre><code>uv run --python 3.12 --with tzdata --with-requirements modulo-ext-consumi-produzione/requirements.txt python script-genera-dataset/main.py</code></pre>
+<p>Lo script legge l’ora del lancio e genera i 12 mesi precedenti, con una lettura ogni 15 minuti per inverter e POD. Servono alcuni minuti: a terminale vedi quale file sta generando (<samp>→ Sto generando data/anagrafica-dipendenti.csv</samp>…).</p>
+<p>Quando <samp>Storico generato! Torna alla guida!</samp>, prosegui.</p>
+<p>Se rilanci lo script, riusa lo storico già creato. Per averne uno che arriva a oggi, cancella prima <code>script-genera-dataset/output/</code>.</p>
+<h3>Hai generato lo storico!</h3>
+<p>Apri <code>Project-HelioS</code> nel Finder o in Esplora file e controlla queste due cartelle.</p>
+<pre><code>Project-HelioS/
+├── data/
+│   ├── Buby_Green_Dataset_Completo.xlsx    // Excel di partenza
+│   ├── anagrafica-dipendenti.csv           // Dati dei dipendenti
+│   ├── anagrafica-soci.csv                 // Dati dei soci
+│   ├── bollette-soci-trimestrali.csv       // Bollette trimestrali per socio
+│   ├── comunicazione-guasti.csv            // Avvisi di guasto e destinatari
+│   ├── consumi-soci-mensili.csv            // Prelievi mensili per socio e POD
+│   ├── rendiconti-buby-mensili.csv         // Prelievi, quota condivisa e beneficio mensile
+│   ├── rimborsi-soci-mensili.csv           // Rimborsi Buby mensili per socio
+│   ├── segnalazioni-soci.csv               // Segnalazioni inviate dai soci
+│   ├── storico-misure.csv                  // Letture storiche di inverter e POD
+│   └── verbali-assemblee.csv               // Verbali delle assemblee
+└── script-genera-dataset/
+    └── output/
+        ├── anagrafiche.sql.gz              // Schema anagrafica da caricare in PostgreSQL
+        ├── manifesto.json                  // Periodo, configurazione e numero di misure
+        ├── stato-impianti.json             // Ultimi contatori da cui ripartono gli inverter
+        ├── stato-pod.json                  // Ultimi contatori da cui ripartono i POD
+        └── storico.sql.gz                  // Schema misure (letture storiche) da caricare in PostgreSQL</code></pre>
+</section>
+
+<section><h2>2. Avvia database e flusso dati</h2>
+<p>Hai Docker?</p>
+<pre><code>docker --version</code></pre>
+<p>Se hai Docker, prosegui. Se no, <a href="https://www.docker.com/products/docker-desktop/">scarica Docker Desktop</a> e avvialo.</p>
+
+<h3>Database</h3>
+<p>Dalla radice del progetto, avvia PostgreSQL e carica il dataset del punto 1.</p>
+<pre><code>uv run --python 3.12 python app-HelioS/postgres/carica-dataset.py</code></pre>
+<p>A terminale vedi ogni file mentre viene caricato (<samp>→ Sto caricando data/anagrafica-soci.csv</samp>…). Le misure storiche richiedono qualche minuto. Quando compare <samp>Dataset caricato in PostgreSQL.</samp>, prosegui.</p>
+
+<h3>Ricezione dati</h3>
+<p>Ora avviamo il modulo del sistema HelioS che gestisce l’arrivo dei dati dagli impianti di produzione e dai consumi dei soci: Kafka riceve le letture e <code>worker-dati</code> le salva in PostgreSQL.</p>
+<pre><code>docker compose -f app-HelioS/compose.yaml up --build -d worker-dati</code></pre>
+
+<h3>Simulatori</h3>
+<p>Ora avviamo un modulo esterno ad HelioS che simula la produzione degli impianti fotovoltaici e il consumo dei soci. I dati vengono generati ogni 15 minuti.</p>
+<pre><code>docker compose -f modulo-ext-consumi-produzione/compose.yaml up --build -d</code></pre>
+<pre><code>Simulatori → Kafka → worker-dati → PostgreSQL</code></pre>
+</section>
+
+<section><h2>3. Avvio piattaforma</h2>
+<p>Dalla radice del progetto, entra in <code>app-HelioS</code>.</p>
+<pre><code>cd app-HelioS</code></pre>
+<p>Da <code>app-HelioS</code>, avvia i restanti servizi, compresi quelli dei portali.</p>
+<pre><code>docker compose up --build -d</code></pre>
+<p>Il comando avvia anche il servizio <code>backup</code>: ogni 24 ore fa un <code>pg_dump</code> in <code>backup/</code>, alla radice del progetto, e tiene le ultime 7 copie.</p>
+<ul>
+<li>Portale soci — <a href="http://localhost:4211">http://localhost:4211</a></li>
+<li>Portale interno — <a href="http://localhost:4200">http://localhost:4200</a></li>
+</ul>
+</section>
+
+<section><h2>Ripartire da zero</h2>
+<p>Riporta il progetto allo stato di un <code>git pull</code> appena fatto. Dalla radice del progetto:</p>
+
+<h3>1. Container, volumi e immagini Docker</h3>
+<pre><code>docker compose -f modulo-ext-consumi-produzione/compose.yaml down -v --rmi local
+docker compose -f app-HelioS/compose.yaml down -v --rmi local</code></pre>
+<p>Cancella i container, le immagini costruite dal progetto e questi quattro volumi:</p>
+<ul>
+<li><code>helios-buby_postgres-dati</code> — il database</li>
+<li><code>helios-buby_kafka-dati</code> — i messaggi di Kafka</li>
+<li><code>helios-generatori_stato-impianti</code> e <code>helios-generatori_stato-pod</code> — da dove ripartono i simulatori</li>
+</ul>
+<p>Controlla che non ne resti nessuno:</p>
+<pre><code>docker volume ls -q --filter name=helios</code></pre>
+<p>Se non stampa nulla, prosegui.</p>
+
+<h3>2. File generati</h3>
+<p>Lancia lo script di pulizia (funziona su Windows, Linux e macOS):</p>
+<pre><code>uv run --python 3.12 python script-genera-dataset/pulisci.py</code></pre>
+<p>Rimuove:</p>
+<ul>
+<li><code>script-genera-dataset/output/</code> — storico e anagrafiche per PostgreSQL</li>
+<li><code>backup/</code> — le copie giornaliere del database</li>
+<li>i dieci CSV in <code>data/</code></li>
+</ul>
+<p>In <code>data/</code> deve restare solo <code>Buby_Green_Dataset_Completo.xlsx</code> (lo script stampa i file rimasti al termine). Poi riparti dal punto 1.</p>
+</section>
+</main></body></html>

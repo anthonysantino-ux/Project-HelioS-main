@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package helios.v1;
+
+// API di C# per il portale. Il prototipo espone i tre soci dimostrativi.
+service PortaleSociService {
+  rpc LeggiMisureImpianti(LeggiMisureImpiantiRequest) returns (LeggiMisureImpiantiResponse);
+  rpc LeggiAndamento(LeggiAndamentoRequest) returns (LeggiAndamentoResponse);
+}
+
+// API di C# per il personale.
+service PortaleInternoService {
+  rpc LeggiProduzionePrevista(LeggiProduzionePrevistaRequest) returns (LeggiProduzionePrevistaResponse);
+}
+
+message LeggiMisureImpiantiRequest {
+  uint32 limite = 1; // Da 1 a 100 letture.
+}
+
+message LeggiMisureImpiantiResponse {
+  repeated LetturaInverter misure = 1;
+}
+
+message LetturaInverter {
+  string id_inverter = 1;
+  string istante = 2; // Istante UTC in formato ISO 8601.
+  double potenza_ac_w = 3;
+}
+
+message LeggiAndamentoRequest {
+  string id_socio_demo = 1; // SOC001, SOC002 o SOC010.
+}
+
+message LeggiAndamentoResponse {
+  // Ultimi 12 mesi di storico, in ordine cronologico.
+  repeated RendicontoSocio storico = 1;
+  // Ultima stima completata, con il suo periodo originale.
+  repeated PrevisioneMensile previsioni = 2;
+}
+
+message LeggiProduzionePrevistaRequest {}
+
+message LeggiProduzionePrevistaResponse {
+  repeated ProduzionePrevista impianti = 1;
+}
+
+message ProduzionePrevista {
+  string id_impianto = 1;
+  string mese = 2; // AAAA-MM.
+  double energia_kwh = 3;
+  string calcolata_il = 4; // Istante UTC ISO 8601.
+}
+
+message RendicontoSocio {
+  string mese = 1; // AAAA-MM.
+  double prelievo_kwh = 2;
+  double quota_buby_kwh = 3;
+  double beneficio_stimato_eur = 4;
+}
+
+message PrevisioneMensile {
+  string mese = 1; // Mese di calendario nel formato AAAA-MM.
+  double prelievo_kwh = 2;
+  // Assente quando la quota è sconosciuta. Zero indica una quota pari a 0 kWh.
+  optional double quota_buby_kwh = 3;
+  string calcolata_il = 4; // Istante UTC ISO 8601.
+}

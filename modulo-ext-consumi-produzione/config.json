@@ -1,0 +1,10 @@
+{
+  "passo_secondi": 900,
+  "inverter_per_impianto": {
+    "IMP01": 2,
+    "IMP02": 4,
+    "IMP03": 6,
+    "IMP04": 8
+  },
+  "prosumer_kwp": {}
+}
